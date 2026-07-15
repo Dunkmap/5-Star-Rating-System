@@ -60,6 +60,16 @@ for _, row in nav_df.iterrows():
         row["nav"]
     ))
 
+# Create the funds table
+cursor.execute("""
+CREATE TABLE IF NOT EXISTS funds (
+    scheme_code INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    category TEXT NOT NULL,
+    amc TEXT NOT NULL
+)
+""")
+
 # Save changes
 conn.commit()
 
