@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>5-Star Rating System – Study Guide</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0d0f1a;
+      --surface: #141828;
+      --surface2: #1c2236;
+      --border: #2a3050;
+      --accent: #6c8cff;
+      --accent2: #a78bfa;
+      --green: #34d399;
+      --yellow: #fbbf24;
+      --red: #f87171;
+      --orange: #fb923c;
+      --text: #e2e8f0;
+      --muted: #8892aa;
+      --code-bg: #0a0c16;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      line-height: 1.7;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      background: linear-gradient(135deg, #0d0f1a 0%, #1a1040 50%, #0d1f3c 100%);
+      padding: 64px 32px 48px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(108,140,255,0.12) 0%, transparent 70%);
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 800;
+      background: linear-gradient(135deg, #6c8cff, #a78bfa, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      position: relative;
+    }
+    .hero p {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 600px;
+      margin-inline: auto;
+      position: relative;
+    }
+    .badge-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 24px;
+      position: relative;
+    }
+    .badge {
+      background: rgba(108,140,255,0.15);
+      border: 1px solid rgba(108,140,255,0.3);
+      color: var(--accent);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    /* ── Nav ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(13,15,26,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+    }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 14px 16px;
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+    }
+    nav a:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    /* ── Layout ── */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+
+    section {
+      margin-bottom: 64px;
+    }
+
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    h2 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    h2 .icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    p { color: var(--muted); margin-bottom: 12px; }
+
+    /* ── Pipeline Flow ── */
+    .pipeline {
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      overflow-x: auto;
+      padding: 8px 0 16px;
+    }
+    .pipe-step {
+      flex: 1;
+      min-width: 160px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 16px;
+      position: relative;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .pipe-step:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 32px rgba(108,140,255,0.12);
+    }
+    .pipe-step + .pipe-step {
+      margin-left: 32px;
+    }
+    .pipe-step + .pipe-step::before {
+      content: '→';
+      position: absolute;
+      left: -22px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--accent);
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+    .pipe-num {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .pipe-step h4 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .pipe-step p {
+      font-size: 0.8rem;
+      margin: 0;
+      line-height: 1.5;
+    }
+    .pipe-file {
+      display: inline-block;
+      margin-top: 8px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--green);
+    }
+
+    /* ── Cards ── */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(108,140,255,0.2);
+    }
+    .card-icon {
+      font-size: 1.5rem;
+      margin-bottom: 12px;
+    }
+    .card h3 { margin-bottom: 8px; }
+    .card p { font-size: 0.88rem; }
+
+    /* ── Code blocks ── */
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      overflow-x: auto;
+      margin: 16px 0;
+    }
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.83rem;
+      line-height: 1.7;
+      color: var(--text);
+    }
+    .kw  { color: #c792ea; }
+    .fn  { color: #82aaff; }
+    .str { color: #c3e88d; }
+    .cm  { color: #546e7a; font-style: italic; }
+    .num { color: var(--orange); }
+    .var { color: #eeffff; }
+
+    /* ── Tables ── */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    thead tr {
+      background: var(--surface2);
+    }
+    th {
+      padding: 12px 16px;
+      text-align: left;
+      font-weight: 600;
+      color: var(--accent);
+      font-size: 0.8rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    td {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      vertical-align: top;
+    }
+    td:first-child { color: var(--text); font-weight: 500; }
+    tr:hover td { background: rgba(108,140,255,0.04); }
+
+    /* ── Callout ── */
+    .callout {
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin: 16px 0;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .callout.info    { background: rgba(108,140,255,0.08); border: 1px solid rgba(108,140,255,0.25); }
+    .callout.success { background: rgba(52,211,153,0.08);  border: 1px solid rgba(52,211,153,0.25); }
+    .callout.warn    { background: rgba(251,191,36,0.08);  border: 1px solid rgba(251,191,36,0.25); }
+    .callout.danger  { background: rgba(248,113,113,0.08); border: 1px solid rgba(248,113,113,0.25); }
+    .callout .ci { font-size: 1.2rem; margin-top: 1px; }
+    .callout .ct { font-size: 0.88rem; }
+    .callout .ct strong { color: var(--text); display: block; margin-bottom: 2px; }
+    .callout .ct p { margin: 0; }
+
+    /* ── Stars ── */
+    .stars { color: var(--yellow); font-size: 1.3rem; letter-spacing: 2px; }
+
+    /* ── Step list ── */
+    .step-list { list-style: none; display: flex; flex-direction: column; gap: 16px; }
+    .step-list li {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+    }
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.82rem;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .step-body h4 { color: var(--text); font-size: 0.95rem; margin-bottom: 4px; }
+    .step-body p  { font-size: 0.85rem; margin: 0; }
+
+    /* ── DB schema ── */
+    .schema-box {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+    }
+    .schema-box h4 {
+      color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+    }
+    .field-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(42,48,80,0.6);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+    }
+    .field-row:last-child { border-bottom: none; }
+    .field-name { color: var(--text); min-width: 160px; }
+    .field-type { color: var(--orange); min-width: 80px; }
+    .field-note { color: var(--muted); font-size: 0.78rem; }
+    .pk  { color: var(--yellow); font-size: 0.7rem; padding: 2px 6px; border: 1px solid var(--yellow); border-radius: 4px; margin-left: auto; }
+    .req { color: var(--green);  font-size: 0.7rem; padding: 2px 6px; border: 1px solid var(--green);  border-radius: 4px; margin-left: auto; }
+    .unq { color: var(--accent); font-size: 0.7rem; padding: 2px 6px; border: 1px solid var(--accent); border-radius: 4px; margin-left: 4px; }
+
+    /* ── Priority tags ── */
+    .tag {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .tag.critical { background: rgba(248,113,113,0.15); color: var(--red);    border: 1px solid rgba(248,113,113,0.3); }
+    .tag.high     { background: rgba(251,191,36,0.12);  color: var(--yellow); border: 1px solid rgba(251,191,36,0.3);  }
+    .tag.medium   { background: rgba(108,140,255,0.12); color: var(--accent); border: 1px solid rgba(108,140,255,0.3); }
+
+    /* ── Divider ── */
+    hr { border: none; border-top: 1px solid var(--border); margin: 48px 0; }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<!-- Hero -->
+<div class="hero">
+  <h1>⭐ 5-Star Rating System</h1>
+  <p>A complete study guide of what you're building, how it works, and what matters most.</p>
+  <div class="badge-row">
+    <span class="badge">Python</span>
+    <span class="badge">Pandas</span>
+    <span class="badge">SQLite</span>
+    <span class="badge">AMFI API</span>
+    <span class="badge">mfapi.in</span>
+    <span class="badge">60 Mutual Funds</span>
+    <span class="badge">67,300 NAV records</span>
+  </div>
+</div>
+
+<!-- Sticky Nav -->
+<nav>
+  <a href="#goal">🎯 Goal</a>
+  <a href="#pipeline">🔄 Pipeline</a>
+  <a href="#step1">Step 1</a>
+  <a href="#step2">Step 2</a>
+  <a href="#step3">Step 3</a>
+  <a href="#database">🗄️ Database</a>
+  <a href="#data-flow">📊 Data Flow</a>
+  <a href="#priority">⚡ What Matters</a>
+  <a href="#next">🚀 Next Steps</a>
+</nav>
+
+<div class="container">
+
+  <!-- Goal -->
+  <section id="goal">
+    <div class="section-label">Overview</div>
+    <h2><span class="icon" style="background:linear-gradient(135deg,#fbbf24,#f59e0b)">🎯</span> What You Are Building</h2>
+
+    <p>You are building a <strong style="color:var(--text)">Morningstar-style mutual fund rating system</strong> for Indian mutual funds. The idea is to collect historical NAV (Net Asset Value) data for 60 carefully selected funds, store it in a database, and eventually rate each fund with <span class="stars">★★★★★</span> stars based on performance metrics.</p>
+
+    <div class="card-grid" style="margin-top:24px">
+      <div class="card">
+        <div class="card-icon">🏦</div>
+        <h3>What is NAV?</h3>
+        <p>Net Asset Value is the per-unit price of a mutual fund — like a stock price for a fund. It changes every trading day. Tracking it over 5 years shows how the fund has grown.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">⭐</div>
+        <h3>What is a 5-Star Rating?</h3>
+        <p>A score (like Morningstar's) that ranks funds within their category. Top 10% get 5 stars, next 22.5% get 4 stars, middle 35% get 3, etc. — based on risk-adjusted returns.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">📦</div>
+        <h3>Why 3 Fund Categories?</h3>
+        <p>You compare funds within their own category. Large Cap vs Large Cap, Mid Cap vs Mid Cap, Debt vs Debt. Comparing across categories would be unfair (like comparing a car race to a bike race).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pipeline -->
+  <section id="pipeline">
+    <div class="section-label">Architecture</div>
+    <h2><span class="icon" style="background:linear-gradient(135deg,#6c8cff,#a78bfa)">🔄</span> The Full Pipeline</h2>
+    <p>Your project works in 3 sequential steps. Each step feeds the next one.</p>
+
+    <div class="pipeline">
+      <div class="pipe-step">
+        <div class="pipe-num" style="color:var(--green)">Step 1</div>
+        <h4>Select Funds</h4>
+        <p>Fetch today's fund list from AMFI. Filter to 60 Direct Growth funds (20 per category). Save fund metadata.</p>
+        <span class="pipe-file">large_cap.csv</span><br/>
+        <span class="pipe-file">mid_cap.csv</span><br/>
+        <span class="pipe-file">debt.csv</span><br/>
+        <span class="pipe-file">mutual_fund_master.csv</span>
+      </div>
+      <div class="pipe-step">
+        <div class="pipe-num" style="color:var(--accent)">Step 2</div>
+        <h4>Fetch History</h4>
+        <p>For each of the 60 funds, call mfapi.in to get 5 years of daily NAV. Combine all into one large CSV.</p>
+        <span class="pipe-file">historical_nav_data.csv</span>
+      </div>
+      <div class="pipe-step">
+        <div class="pipe-num" style="color:var(--accent2)">Step 3</div>
+        <h4>Load Database</h4>
+        <p>Parse the historical CSV, convert dates, and insert all 67,300 records into SQLite. Verify data quality.</p>
+        <span class="pipe-file">morningstar.db</span>
+      </div>
+    </div>
+
+    <div class="callout success" style="margin-top:24px">
+      <span class="ci">✅</span>
+      <div class="ct">
+        <strong>Current Status</strong>
+        <p>All 3 steps are complete. You have 67,300 NAV records across 60 funds stored in SQLite and ready for rating calculations.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 1 -->
+  <section id="step1">
+    <div class="section-label">Step 1 — Notebook: Step 1, getting data.ipynb</div>
+    <h2><span class="icon" style="background:linear-gradient(135deg,#34d399,#059669)">1️⃣</span> Selecting the 60 Funds</h2>
+
+    <p>This notebook fetches the complete live list of ~18,000+ mutual fund schemes from AMFI (Association of Mutual Funds in India) and filters it down to exactly 60 funds.</p>
+
+    <ul class="step-list">
+      <li>
+        <span class="step-num">1</span>
+        <div class="step-body">
+          <h4>Fetch from AMFI</h4>
+          <p>Downloads <code>NAVAll.txt</code> from AMFI India — a semicolon-separated file with every registered mutual fund scheme in India, updated daily.</p>
+        </div>
+      </li>
+      <li>
+        <span class="step-num">2</span>
+        <div class="step-body">
+          <h4>Parse with 6 Columns</h4>
+          <p>Reads the file skipping the first 7 header rows. Assigns column names: <code>Scheme Code</code>, <code>ISIN Div Payout/ ISIN Growth</code>, <code>ISIN Div Reinvestment</code>, <code>Scheme Name</code>, <code>Net Asset Value</code>, <code>Date</code>.</p>
+        </div>
+      </li>
+      <li>
+        <span class="step-num">3</span>
+        <div class="step-body">
+          <h4>Filter Scheme Rows Only</h4>
+          <p>The AMFI file has header rows like "Open Ended Schemes" mixed in. Keep only rows where <code>Scheme Code</code> is a number.</p>
+        </div>
+      </li>
+      <li>
+        <span class="step-num">4</span>
+        <div class="step-body">
+          <h4>Split by Category</h4>
+          <p>Filter by name keywords: <code>"Large Cap"</code> → large_cap, <code>"Mid Cap"</code> → mid_cap, debt keywords (Liquid, Gilt, Corporate Bond, etc.) → debt.</p>
+        </div>
+      </li>
+      <li>
+        <span class="step-num">5</span>
+        <div class="step-body">
+          <h4>Keep Only Direct + Growth Plans</h4>
+          <p>Filter further: scheme name must contain both <code>"Direct"</code> AND <code>"Growth"</code>. This excludes Regular plans (which have commissions) and IDCW/Dividend plans.</p>
+        </div>
+      </li>
+      <li>
+        <span class="step-num">6</span>
+        <div class="step-body">
+          <h4>Top 20 Per Category</h4>
+          <p>Take the first 20 from each filtered category. Save each to CSV, then combine all 60 into <code>mutual_fund_master.csv</code>.</p>
+        </div>
+      </li>
+    </ul>
+
+    <h3 style="margin-top:32px">Key Code — The AMFI Read</h3>
+    <pre><code><span class="kw">import</span> <span class="var">pandas</span> <span class="kw">as</span> <span class="var">pd</span>
+<span class="var">url</span> = <span class="str">'https://www.amfiindia.com/spages/NAVAll.txt'</span>
+
+<span class="var">df</span> = <span class="var">pd</span>.<span class="fn">read_csv</span>(
+    <span class="var">url</span>,
+    <span class="var">sep</span>=<span class="str">';'</span>,            <span class="cm"># semicolon-separated, not comma</span>
+    <span class="var">skiprows</span>=<span class="num">7</span>,        <span class="cm"># skip AMFI header lines</span>
+    <span class="var">header</span>=<span class="kw">None</span>,       <span class="cm"># no header row in the data</span>
+    <span class="var">names</span>=[<span class="str">'Scheme Code'</span>, <span class="str">'ISIN Div Payout/ ISIN Growth'</span>,
+           <span class="str">'ISIN Div Reinvestment'</span>, <span class="str">'Scheme Name'</span>,
+           <span class="str">'Net Asset Value'</span>, <span class="str">'Date'</span>],
+    <span class="var">on_bad_lines</span>=<span class="str">'skip'</span>  <span class="cm"># skip malformed rows</span>
+)
+
+<span class="cm"># Keep only actual fund rows (not category headers)</span>
+<span class="var">df</span> = <span class="var">df</span>[<span class="var">df</span>[<span class="str">"Scheme Code"</span>].<span class="fn">str</span>.<span class="fn">isnumeric</span>()]</code></pre>
+
+    <div class="callout warn">
+      <span class="ci">⚠️</span>
+      <div class="ct">
+        <strong>Why "Direct" plans only?</strong>
+        <p>Regular plans charge a commission (1–1.5% per year) to the distributor. Direct plans bypass this. Over 5 years, that difference is huge — comparing Regular vs Direct would be unfair in a rating system.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 2 -->
+  <section id="step2">
+    <div class="section-label">Step 2 — Notebook: fetch_all_nav.ipynb</div>
+    <h2><span class="icon" style="background:linear-gradient(135deg,#6c8cff,#3b82f6)">2️⃣</span> Fetching 5 Years of NAV History</h2>
+
+    <p>This notebook loops through all 60 funds in <code>mutual_fund_master.csv</code> and calls the <strong style="color:var(--text)">mfapi.in</strong> API to get the complete daily NAV history, filtering to the last 5 years.</p>
+
+    <h3>The API</h3>
+    <pre><code><span class="cm"># URL format:</span>
+<span class="str">https://api.mfapi.in/mf/{scheme_code}</span>
+
+<span class="cm"># Example — Scheme code 119528:</span>
+<span class="str">https://api.mfapi.in/mf/119528</span>
+
+<span class="cm"># Returns JSON like:</span>
+{
+  <span class="str">"meta"</span>: { <span class="str">"scheme_name"</span>: <span class="str">"Aditya Birla Sun Life Large Cap Fund..."</span> },
+  <span class="str">"data"</span>: [
+    { <span class="str">"date"</span>: <span class="str">"24-06-2026"</span>, <span class="str">"nav"</span>: <span class="str">"569.05"</span> },
+    { <span class="str">"date"</span>: <span class="str">"23-06-2026"</span>, <span class="str">"nav"</span>: <span class="str">"565.39"</span> },
+    ...
+  ]
+}</code></pre>
+
+    <h3 style="margin-top:24px">The Fetch Function — Why It's Built This Way</h3>
+    <pre><code><span class="kw">def</span> <span class="fn">fetch_nav_data</span>(<span class="var">scheme_code</span>):
+    <span class="var">url</span> = <span class="fn">f</span><span class="str">"{BASE_URL}/{scheme_code}"</span>
+    <span class="var">max_retries</span> = <span class="num">3</span>          <span class="cm"># try up to 3 times</span>
+
+    <span class="kw">for</span> <span class="var">attempt</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="var">max_retries</span>):
+        <span class="kw">try</span>:
+            <span class="var">response</span> = <span class="var">requests</span>.<span class="fn">get</span>(<span class="var">url</span>)
+
+            <span class="kw">if</span> <span class="var">response</span>.<span class="var">status_code</span> == <span class="num">200</span>:   <span class="cm"># ✅ success</span>
+                <span class="var">data</span> = <span class="var">response</span>.<span class="fn">json</span>()
+                <span class="var">cutoff</span> = <span class="var">datetime</span>.<span class="fn">today</span>() - <span class="fn">timedelta</span>(<span class="var">days</span>=<span class="num">5</span> * <span class="num">365</span>)
+
+                <span class="var">nav_history</span> = []
+                <span class="kw">for</span> <span class="var">record</span> <span class="kw">in</span> <span class="var">data</span>[<span class="str">"data"</span>]:
+                    <span class="var">nav_date</span> = <span class="var">datetime</span>.<span class="fn">strptime</span>(<span class="var">record</span>[<span class="str">"date"</span>], <span class="str">"%d-%m-%Y"</span>)
+                    <span class="kw">if</span> <span class="var">nav_date</span> &gt;= <span class="var">cutoff</span>:   <span class="cm"># only last 5 years</span>
+                        <span class="var">nav_history</span>.<span class="fn">append</span>({
+                            <span class="str">"date"</span>: <span class="var">record</span>[<span class="str">"date"</span>],
+                            <span class="str">"nav"</span>: <span class="fn">float</span>(<span class="var">record</span>[<span class="str">"nav"</span>])  <span class="cm"># API sends strings!</span>
+                        })
+
+                <span class="var">time</span>.<span class="fn">sleep</span>(<span class="num">0.5</span>)   <span class="cm"># be polite to the API</span>
+                <span class="kw">return</span> <span class="var">nav_history</span>
+
+            <span class="kw">elif</span> <span class="var">response</span>.<span class="var">status_code</span> == <span class="num">429</span>:  <span class="cm"># rate limited</span>
+                <span class="var">time</span>.<span class="fn">sleep</span>(<span class="num">2</span>)
+
+        <span class="kw">except</span> <span class="var">requests</span>.<span class="var">exceptions</span>.<span class="var">RequestException</span>:
+            <span class="var">time</span>.<span class="fn">sleep</span>(<span class="num">2</span>)
+
+    <span class="kw">return</span> []   <span class="cm"># all retries failed</span></code></pre>
+
+    <div class="card-grid" style="margin-top:20px">
+      <div class="card">
+        <div class="card-icon">🔁</div>
+        <h3>Why 3 retries?</h3>
+        <p>APIs sometimes fail temporarily. Rather than crashing the whole 60-fund loop over one failure, it retries 3 times then moves on with an empty list.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">⏱️</div>
+        <h3>Why time.sleep(0.5)?</h3>
+        <p>Sending 60 API requests instantly can get you rate-limited (HTTP 429). The 0.5s pause between requests is a courtesy delay — it makes the total run ~30 seconds instead of causing bans.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">📅</div>
+        <h3>Why only 5 years?</h3>
+        <p>The mfapi.in API returns the fund's entire history (some go back 20+ years). 5 years is enough for meaningful performance analysis and keeps the dataset manageable (~67K rows vs ~200K+).</p>
+      </div>
+    </div>
+
+    <div class="callout info" style="margin-top:16px">
+      <span class="ci">ℹ️</span>
+      <div class="ct">
+        <strong>Result</strong>
+        <p>67,300 records saved to <code>historical_nav_data.csv</code> with columns: <code>scheme_code</code>, <code>fund_name</code>, <code>date</code>, <code>nav</code>, <code>category</code>, <code>amc_name</code></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 3 -->
+  <section id="step3">
+    <div class="section-label">Step 3 — database.py + verify_database.py</div>
+    <h2><span class="icon" style="background:linear-gradient(135deg,#a78bfa,#7c3aed)">3️⃣</span> Loading into SQLite</h2>
+
+    <p>Takes the CSV and inserts every row into a SQLite database so you can run SQL queries for the rating calculations later.</p>
+
+    <ul class="step-list">
+      <li>
+        <span class="step-num">1</span>
+        <div class="step-body">
+          <h4>Create tables</h4>
+          <p>Creates <code>historical_nav</code> and <code>monthly_nav</code> tables if they don't already exist. The <code>UNIQUE(scheme_code, nav_date)</code> constraint prevents duplicate entries.</p>
+        </div>
+      </li>
+      <li>
+        <span class="step-num">2</span>
+        <div class="step-body">
+          <h4>Convert date format</h4>
+          <p>AMFI dates are in <code>DD-MM-YYYY</code> format (e.g. <code>29-06-2026</code>). SQLite needs <code>YYYY-MM-DD</code> (e.g. <code>2026-06-29</code>) for date comparisons to work. Pandas converts this.</p>
+        </div>
+      </li>
+      <li>
+        <span class="step-num">3</span>
+        <div class="step-body">
+          <h4>INSERT OR REPLACE</h4>
+          <p>Instead of plain INSERT, <code>INSERT OR REPLACE</code> means re-running the script won't cause errors — it simply overwrites any existing record for the same fund+date pair.</p>
+        </div>
+      </li>
+      <li>
+        <span class="step-num">4</span>
+        <div class="step-body">
+          <h4>Verify data quality</h4>
+          <p><code>verify_database.py</code> checks: total records, number of unique funds, date range, any funds with less than 5 years data, and any zero/null NAV values.</p>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <!-- Database Schema -->
+  <section id="database">
+    <div class="section-label">Database</div>
+    <h2><span class="icon" style="background:linear-gradient(135deg,#f59e0b,#d97706)">🗄️</span> Database Schema</h2>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;flex-wrap:wrap">
+      <div class="schema-box">
+        <h4>TABLE: historical_nav</h4>
+        <div class="field-row">
+          <span class="field-name">id</span>
+          <span class="field-type">INTEGER</span>
+          <span class="field-note">Auto-incrementing row ID</span>
+          <span class="pk">PK</span>
+        </div>
+        <div class="field-row">
+          <span class="field-name">scheme_code</span>
+          <span class="field-type">INTEGER</span>
+          <span class="field-note">AMFI unique fund code</span>
+          <span class="req">NOT NULL</span>
+        </div>
+        <div class="field-row">
+          <span class="field-name">fund_name</span>
+          <span class="field-type">TEXT</span>
+          <span class="field-note">Full fund name</span>
+          <span class="req">NOT NULL</span>
+        </div>
+        <div class="field-row">
+          <span class="field-name">category</span>
+          <span class="field-type">TEXT</span>
+          <span class="field-note">Large Cap / Mid Cap / Debt</span>
+          <span class="req">NOT NULL</span>
+        </div>
+        <div class="field-row">
+          <span class="field-name">amc_name</span>
+          <span class="field-type">TEXT</span>
+          <span class="field-note">Fund house (e.g. HDFC, ICICI)</span>
+          <span class="req">NOT NULL</span>
+        </div>
+        <div class="field-row">
+          <span class="field-name">nav_date</span>
+          <span class="field-type">DATE</span>
+          <span class="field-note">YYYY-MM-DD format</span>
+          <span class="req">NOT NULL</span><span class="unq">UNIQUE pair</span>
+        </div>
+        <div class="field-row">
+          <span class="field-name">nav</span>
+          <span class="field-type">REAL</span>
+          <span class="field-note">Daily NAV value (e.g. 569.05)</span>
+          <span class="req">NOT NULL</span>
+        </div>
+      </div>
+
+      <div class="schema-box">
+        <h4>TABLE: monthly_nav (future use)</h4>
+        <div class="field-row">
+          <span class="field-name">id</span>
+          <span class="field-type">INTEGER</span>
+          <span class="field-note">Auto-incrementing row ID</span>
+          <span class="pk">PK</span>
+        </div>
+        <div class="field-row">
+          <span class="field-name">scheme_code</span>
+          <span class="field-type">INTEGER</span>
+          <span class="field-note">AMFI unique fund code</span>
+          <span class="req">NOT NULL</span>
+        </div>
+        <div class="field-row">
+          <span class="field-name">month_end_date</span>
+          <span class="field-type">DATE</span>
+          <span class="field-note">Last trading day of the month</span>
+          <span class="req">NOT NULL</span><span class="unq">UNIQUE pair</span>
+        </div>
+        <div class="field-row">
+          <span class="field-name">nav</span>
+          <span class="field-type">REAL</span>
+          <span class="field-note">Month-end NAV</span>
+          <span class="req">NOT NULL</span>
+        </div>
+        <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
+          <p style="font-size:0.82rem;margin:0">This table will store monthly snapshots derived from <code>historical_nav</code>. Used for computing monthly return series needed for risk calculations.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Data Flow -->
+  <section id="data-flow">
+    <div class="section-label">Reference</div>
+    <h2><span class="icon" style="background:linear-gradient(135deg,#34d399,#10b981)">📊</span> Data Flow & File Map</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>File</th>
+            <th>Columns</th>
+            <th>Rows</th>
+            <th>Created by</th>
+            <th>Used by</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>large_cap.csv</td>
+            <td>Scheme Code, ISIN Div Payout, ISIN Div Reinvestment, Scheme Name, NAV, Date</td>
+            <td>20</td>
+            <td>Step 1 notebook</td>
+            <td>Step 2 (via master)</td>
+          </tr>
+          <tr>
+            <td>mid_cap.csv</td>
+            <td>same as above</td>
+            <td>20</td>
+            <td>Step 1 notebook</td>
+            <td>Step 2 (via master)</td>
+          </tr>
+          <tr>
+            <td>debt.csv</td>
+            <td>same as above</td>
+            <td>20</td>
+            <td>Step 1 notebook</td>
+            <td>Step 2 (via master)</td>
+          </tr>
+          <tr>
+            <td>mutual_fund_master.csv</td>
+            <td>Scheme Code, Scheme Name, NAV, Date …</td>
+            <td>60</td>
+            <td>Step 1 notebook</td>
+            <td>Step 2 notebook</td>
+          </tr>
+          <tr>
+            <td>historical_nav_data.csv</td>
+            <td>scheme_code, fund_name, date, nav, category, amc_name</td>
+            <td>67,300</td>
+            <td>Step 2 notebook</td>
+            <td>database.py</td>
+          </tr>
+          <tr>
+            <td>morningstar.db</td>
+            <td>historical_nav table (7 cols), monthly_nav table</td>
+            <td>67,300+</td>
+            <td>database.py</td>
+            <td>Future rating engine</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Priority / What Matters -->
+  <section id="priority">
+    <div class="section-label">Study Focus</div>
+    <h2><span class="icon" style="background:linear-gradient(135deg,#f87171,#ef4444)">⚡</span> What Matters Most</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Concept</th>
+            <th>Priority</th>
+            <th>Why it matters</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Scheme Code (AMFI code)</td>
+            <td><span class="tag critical">CRITICAL</span></td>
+            <td>This is the unique ID used to fetch NAV from the API. Everything is keyed on this. Get it wrong → wrong fund data.</td>
+          </tr>
+          <tr>
+            <td>Direct + Growth filter</td>
+            <td><span class="tag critical">CRITICAL</span></td>
+            <td>Only Direct Growth plans give fair apples-to-apples comparison. Including Regular plans would distort ratings.</td>
+          </tr>
+          <tr>
+            <td>5-year history window</td>
+            <td><span class="tag critical">CRITICAL</span></td>
+            <td>All rating calculations (returns, risk, sharpe ratio) are based on 5 years. Funds with less data will be under-rated.</td>
+          </tr>
+          <tr>
+            <td>Date format (DD-MM-YYYY → YYYY-MM-DD)</td>
+            <td><span class="tag high">HIGH</span></td>
+            <td>AMFI uses DD-MM-YYYY, SQL needs YYYY-MM-DD. Wrong format = broken date sorting and range queries.</td>
+          </tr>
+          <tr>
+            <td>UNIQUE(scheme_code, nav_date)</td>
+            <td><span class="tag high">HIGH</span></td>
+            <td>Prevents duplicate records if you re-run the database script. Without this, you'd get inflated row counts and wrong averages.</td>
+          </tr>
+          <tr>
+            <td>on_bad_lines='skip'</td>
+            <td><span class="tag high">HIGH</span></td>
+            <td>AMFI file has category header rows that don't match the column schema. Skip them or the read_csv crashes.</td>
+          </tr>
+          <tr>
+            <td>Category separation (3 categories)</td>
+            <td><span class="tag high">HIGH</span></td>
+            <td>Ratings are calculated within a category. A debt fund should only be rated against other debt funds, not equity.</td>
+          </tr>
+          <tr>
+            <td>API retry logic + sleep</td>
+            <td><span class="tag medium">MEDIUM</span></td>
+            <td>Makes the fetcher robust. Without it, one failed request could crash the whole 60-fund loop.</td>
+          </tr>
+          <tr>
+            <td>INSERT OR REPLACE</td>
+            <td><span class="tag medium">MEDIUM</span></td>
+            <td>Makes the database script idempotent — safe to re-run without creating duplicates.</td>
+          </tr>
+          <tr>
+            <td>float(record["nav"])</td>
+            <td><span class="tag medium">MEDIUM</span></td>
+            <td>The mfapi.in API returns nav as a string. It must be cast to float before storing, or all math operations will fail.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Next Steps -->
+  <section id="next">
+    <div class="section-label">What's Coming</div>
+    <h2><span class="icon" style="background:linear-gradient(135deg,#fb923c,#ea580c)">🚀</span> Next Steps in the Project</h2>
+
+    <p>You now have all the raw data. Here's what typically comes next in a Morningstar-style rating system:</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon">📈</div>
+        <h3>Step 4: Calculate Returns</h3>
+        <p>Compute monthly returns for each fund from the NAV data. Monthly return = (NAV this month − NAV last month) / NAV last month.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">⚖️</div>
+        <h3>Step 5: Risk Metrics</h3>
+        <p>Calculate standard deviation of monthly returns (volatility), Sharpe ratio (return per unit of risk), and max drawdown (worst loss period).</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🏆</div>
+        <h3>Step 6: Score & Rank</h3>
+        <p>Within each category, rank funds by risk-adjusted returns. Assign stars: top 10% → 5 stars, next 22.5% → 4 stars, middle 35% → 3 stars.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🗄️</div>
+        <h3>Use monthly_nav table</h3>
+        <p>Populate the <code>monthly_nav</code> table (already created in Step 3) with month-end NAV snapshots — this is the input for return calculations.</p>
+      </div>
+    </div>
+
+    <div class="callout info" style="margin-top:24px">
+      <span class="ci">💡</span>
+      <div class="ct">
+        <strong>Morningstar's actual star distribution</strong>
+        <p>5 stars: top 10% &nbsp;|&nbsp; 4 stars: next 22.5% &nbsp;|&nbsp; 3 stars: middle 35% &nbsp;|&nbsp; 2 stars: next 22.5% &nbsp;|&nbsp; 1 star: bottom 10%</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+</body>
+</html>
