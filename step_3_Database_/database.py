@@ -77,3 +77,4 @@ conn.commit()
 conn.close()
 
 print("Historical NAV data inserted successfully into SQLite.")
+
